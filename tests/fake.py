@@ -89,6 +89,8 @@ class FakeHemkop:
                     ):
                         entry["checked"] = change["checked"]
         elif parts[1] == "product":
+            if len(parts) > 3 or any(c in unquote(parts[2]) for c in "/\\;%"):
+                return 400, None  # as the real server does
             current["entries"] = [e for e in entries if code(e) != unquote(parts[2])]
         return 200, None
 

@@ -14,7 +14,7 @@ from custom_components.hemkop.api import (
     shape,
 )
 
-from .fake import PASSWORD, USERNAME, FakeHemkop, decrypt
+from .fake import PASSWORD, USERNAME, FakeHemkop, decrypt, text
 
 
 def make(fake, password=PASSWORD):
@@ -52,9 +52,21 @@ async def test_reads_ticks_and_deletes():
     await api.add_text("L1", "Toa-/hushållspapper 100 %")
     row = (await api.get_list("L1")).rows[-1]
     assert not row.checked
+    # Stored with look-alikes, since the server refuses them in the address
+    assert row.summary == "Toa-/hushållspapper 100 %"
+    assert not set("/%") & set(row.raw["freeTextProduct"])
     await api.remove("L1", row)
     assert len((await api.get_list("L1")).rows) == 2
     assert fake.logins == 1
+
+
+async def test_a_row_the_server_refuses_to_delete_is_explained():
+    fake = FakeHemkop()
+    fake.lists["L1"]["entries"].append(text("1/2 kg Fisk"))
+    api = make(fake)
+    row = (await api.get_list("L1")).rows[-1]
+    with pytest.raises(HemkopError, match="Hemköp's app"):
+        await api.remove("L1", row)
 
 
 async def test_logs_in_again_when_the_session_ends():

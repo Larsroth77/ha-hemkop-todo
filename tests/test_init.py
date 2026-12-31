@@ -87,7 +87,10 @@ async def test_add_tick_rename_delete(hass, entry, fake):
     assert rows["3 l Mjölk"]["status"] == "needs_action"
     assert len(rows) == 3
 
-    await call(hass, "remove_item", item=[rows["3 l Mjölk"]["uid"]])
+    await call(hass, "update_item", item=rows["3 l Mjölk"]["uid"], rename="1/2 Mjölk")
+    rows = await items(hass)
+    assert "3 l Mjölk" not in rows
+    await call(hass, "remove_item", item=[rows["1/2 Mjölk"]["uid"]])
     assert set(await items(hass)) == {"Bröd", "2 st Smör"}
 
 

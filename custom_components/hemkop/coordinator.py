@@ -76,8 +76,14 @@ class HemkopCoordinator(DataUpdateCoordinator[dict[str, ShoppingList]]):
                 self.async_set_updated_data({**(self.data or {}), list_id: current})
                 raise HemkopError("The item is no longer in the list")
             done = row.checked if checked is None else checked
-            # Products keep Hemköp's own name; only free text can be renamed
-            if text and text != row.summary and row.is_free_text:
+            # Products keep Hemköp's own name; only free text can be renamed,
+            # and only if the old text can be deleted afterwards
+            if (
+                text
+                and text != row.summary
+                and row.is_free_text
+                and row.can_delete
+            ):
                 await self._replace(list_id, current, row, text, done)
             elif done != row.checked:
                 await self.api.set_checked(list_id, row, done)

@@ -29,6 +29,12 @@ FREETEXT = "FREETEXT"
 PRODUCT = "PRODUCT"
 PROMOTION = "PROMOTION"
 
+# A row is deleted by its text in the address, and Hemköp's server refuses
+# addresses with these characters. They are stored as look-alikes instead.
+_UNSAFE = "/\\;%"
+_STORED = str.maketrans(_UNSAFE, "\u2215\u2216\uff1b\uff05")
+_SHOWN = str.maketrans("\u2215\u2216\uff1b\uff05", _UNSAFE)
+
 
 class HemkopError(Exception):
     """Hemköp could not complete a request."""
@@ -80,6 +86,11 @@ class Row:
         """Free text rows can be renamed; products cannot."""
         return self.raw.get("entryType") == FREETEXT
 
+    @property
+    def can_delete(self) -> bool:
+        """False for a few rows written in Hemköp's own app, see _UNSAFE."""
+        return not any(char in entry_code(self.raw) for char in _UNSAFE)
+
 
 @dataclass
 class ShoppingList:
@@ -108,7 +119,8 @@ def parse_row(entry: dict[str, Any]) -> Row | None:
         return None
     if entry.get("entryType") == FREETEXT or entry.get("freeTextProduct"):
         entry = {**entry, "entryType": FREETEXT}
-        name, quantity = str(entry["freeTextProduct"]), entry.get("quantity")
+        name = str(entry["freeTextProduct"]).translate(_SHOWN)
+        quantity = entry.get("quantity")
         uid = f"text:{code}"
     else:
         product = entry.get("product") or entry.get("promotion") or {}
@@ -305,7 +317,7 @@ class HemkopApi:
         entry = {
             "entryType": FREETEXT,
             "pickUnit": "pieces",
-            "freeTextProduct": text,
+            "freeTextProduct": text.translate(_STORED),
             "quantity": 1,
         }
         await self._call(
@@ -322,6 +334,10 @@ class HemkopApi:
 
     async def remove(self, list_id: str, row: Row) -> None:
         """Delete a row."""
+        if not row.can_delete:
+            raise HemkopError(
+                f"Rows with {' '.join(_UNSAFE)} can only be deleted in Hemköp's app"
+            )
         code = quote(entry_code(row.raw), safe="")
         await self._call("DELETE", f"{self._path(list_id)}/product/{code}")
 
