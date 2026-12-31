@@ -1,0 +1,12 @@
+{
+  "domain": "hemkop",
+  "name": "Hemköp shopping list",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/Larsroth77/ha-hemkop-todo",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Larsroth77/ha-hemkop-todo/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

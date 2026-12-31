@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Log in to Hemköp",
+        "description": "Use the same personal or membership number and password as on hemkop.se. BankID does not work here. The login is stored only in this Home Assistant.",
+        "data": {
+          "username": "Personal or membership number",
+          "password": "Password"
+        }
+      },
+      "create_list": {
+        "title": "Create a list",
+        "description": "Your Hemköp account has no shopping list yet.",
+        "data": {
+          "name": "Name"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to Hemköp again",
+        "description": "Hemköp no longer accepts the saved password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong number or password.",
+      "too_many_attempts": "Too many failed attempts. Wait a while before you try again.",
+      "login_rejected": "Hemköp did not accept the login. Check that you can log in with a password on hemkop.se.",
+      "cannot_connect": "Could not reach Hemköp. Try again later.",
+      "lists_unreadable": "The login worked, but the shopping lists could not be read."
+    },
+    "abort": {
+      "already_configured": "This account is already added.",
+      "reauth_successful": "You are logged in again."
+    }
+  },
+  "services": {
+    "create_list": {
+      "name": "Create list",
+      "description": "Creates an empty shopping list on the Hemköp account.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The name of the list."
+        }
+      }
+    }
+  }
+}

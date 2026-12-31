@@ -1,0 +1,7 @@
+{
+    "services": {
+        "create_list": {
+            "service": "mdi:cart-plus"
+        }
+    }
+}

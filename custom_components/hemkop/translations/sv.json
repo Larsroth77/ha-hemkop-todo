@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Logga in på Hemköp",
+        "description": "Använd samma person- eller medlemsnummer och lösenord som på hemkop.se. BankID fungerar inte här. Inloggningen sparas bara i den här Home Assistant.",
+        "data": {
+          "username": "Person- eller medlemsnummer",
+          "password": "Lösenord"
+        }
+      },
+      "create_list": {
+        "title": "Skapa en lista",
+        "description": "Ditt Hemköpskonto har ingen inköpslista än.",
+        "data": {
+          "name": "Namn"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Logga in på Hemköp igen",
+        "description": "Hemköp godtar inte längre det sparade lösenordet.",
+        "data": {
+          "password": "Lösenord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Fel nummer eller lösenord.",
+      "too_many_attempts": "För många felaktiga försök. Vänta en stund innan du försöker igen.",
+      "login_rejected": "Hemköp godtog inte inloggningen. Kontrollera att du kan logga in med lösenord på hemkop.se.",
+      "cannot_connect": "Det gick inte att nå Hemköp. Försök igen senare.",
+      "lists_unreadable": "Inloggningen fungerade, men inköpslistorna gick inte att läsa."
+    },
+    "abort": {
+      "already_configured": "Kontot är redan tillagt.",
+      "reauth_successful": "Du är inloggad igen."
+    }
+  },
+  "services": {
+    "create_list": {
+      "name": "Skapa lista",
+      "description": "Skapar en tom inköpslista på Hemköpskontot.",
+      "fields": {
+        "name": {
+          "name": "Namn",
+          "description": "Listans namn."
+        }
+      }
+    }
+  }
+}
